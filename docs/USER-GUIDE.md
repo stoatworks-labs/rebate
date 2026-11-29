@@ -19,9 +19,10 @@ does. None of them is painted on afterwards.
 *The harness's test card through the plugin, rendered by the offline harness rather than
 captured from Resolume. Portrait 400 on a 35 mm strip, with a leak from the right.*
 
-> **Before you rely on this:** this is **v0.3.1**, which turned the sprocket holes the right
-> way round (v0.3.0 added the OpenFX build's Encoding control, v0.2.0 the OpenFX build
-> itself), and it's still early days. The film is
+> **Before you rely on this:** this is **v0.3.2**, which adds six presets to Resolume's own
+> preset menu and fixes a one-off jump in Auto Levels just after loading (v0.3.1 turned the
+> sprocket holes the right way round, v0.3.0 added the OpenFX build's Encoding control, v0.2.0
+> the OpenFX build itself), and it's still early days. The film is
 > measured rather than asserted, by a harness that drives the real plugin class at two
 > resolutions. A grey wedge's density climbs with slope 0.57948 for a stated γ of 0.58, inside a
 > band worked out from the curve's own bends, and the toe and shoulder land 1.2e-3 log units from
@@ -34,10 +35,13 @@ captured from Resolume. Portrait 400 on a 35 mm strip, with a leak from the righ
 > versions of the model, broken on purpose, were each caught by those checks, and all 22 controls
 > measurably change the picture.
 >
-> It **hasn't been loaded into Resolume on macOS yet**. The one host it's run in there is the
-> fleet's own test host, `oxbow`, for 120 frames. On Windows, a build of v0.1.0 loads, registers
-> and renders in Resolume Arena 7.27.1, with every control matching what the plugin declares, but
-> on software rendering, so that says nothing about a GPU. The only pictures anyone has judged it
+> **On macOS, Resolume has only checked v0.3.2's presets.** Arena 7.29 loads it, all six presets
+> are listed and each recalls exactly through Arena's REST API, and each was drawn there as a
+> still on a test picture, never watched moving. Otherwise the one host it's rendered frames in
+> there is the fleet's own test host, `oxbow`, for 120 frames. On Windows, a build of v0.1.0
+> loads, registers and renders in Resolume Arena 7.27.1, with every control matching what the
+> plugin declares, but on software rendering, so that says nothing about a GPU. v0.3.2 on
+> Windows: WINDOWS_PENDING. The only pictures anyone has judged it
 > on are a synthetic test card and Resolume's own demo clips put through the harness. Try it on a
 > spare layer before you put it in a show.
 >
@@ -161,6 +165,14 @@ the host's clock stops.
 
 For the first few frames after it loads, the effect runs on its own steady clock while it works
 out whether the host counts time in seconds or milliseconds. Then it switches to the host's.
+From v0.3.2 the switch is seamless. Before, the frame it switched on took the gap between the two
+clocks as a single step, so with Auto Levels on the levels jumped 63% of the way to the new
+measurement in that one frame, once, a few frames after loading, instead of settling over a
+quarter of a second.
+
+Resolume draws each frame more than once, for its preview, its output and its thumbnails, at
+the same time. Every one of those draws gives the same picture: the grain is a function of the
+time, and Auto Levels only moves when time has.
 
 In the OpenFX build the clock is the **timeline**: the film frame is the frame number over the
 clip's frame rate, times 24. A frame always grains the same way, however often and in whatever
@@ -366,6 +378,45 @@ transparency. Below 1 the output, alpha included, is mixed towards the clip's.
 
 ---
 
+## Presets in Resolume's preset menu
+
+From v0.3.2, Resolume's own preset menu, the dropdown at the top of the effect's panel, has six
+presets for SW Rebate. Rebate has no Preset control of its own, so these six are Arena-only. Each
+one sets every control it doesn't leave alone (see below), so a control a preset doesn't mention
+goes back to its default: a manual scan, C-41, **Mask On**, no leak, Scanner Gamma 1. Picking
+Fine 100 Clean after Warm Leak takes the leak away.
+
+- **Fine 100 Clean**: **Fine 100**, normally exposed, with light grain (**Grain Amount** 0.25) in
+  one-pixel cells. The cleanest film here.
+- **Pushed 800**: **Grain 800** a stop under and **Push** +2 stops: more contrast and more fog,
+  with heavy grain (0.45) in 2 px cells.
+- **Expired Roll**: **Expired 400** a stop over, with **Age** 0.2 on top of the stock's own 0.6,
+  and grain 0.5 in 2 px cells. The scan is manual, so the shadows go blue and the highlights warm;
+  turn on **Auto Levels** and the lab takes most of the cast back out.
+- **Cross-Processed**: **Slide 100** under **Process → Cross**, a stop under: steep, no orange
+  mask, warm and most of all in the shadows.
+- **Warm Leak**: the default Portrait 400 with a leak (**Leak Amount** 0.57, four stops over mid
+  grey at the edge), **Leak Warmth** at 1, the warmest, and **Leak Spread** at half a frame height.
+  It comes in from whichever edge **Leak Edge** is set to.
+- **Orange Negative**: the default Portrait 400 in **View → Negative**: the orange film itself on a
+  light box, with clear sprocket holes.
+
+There's nothing to install. The first time Arena or Avenue loads Rebate, it writes them into
+`Documents/Resolume Arena/Presets/Video Effects/SW Rebate/` (Avenue's own folders in Avenue)
+before Resolume reads that folder, so they're there on the first launch. Loaded anywhere but
+Resolume it writes nothing, and the OpenFX build has none.
+
+No preset in that menu touches **Format**, **Edge Text On**, **Frame Number**, **Grain Seed**,
+**Leak Edge**, **Mix** or Resolume's own Opacity: those are the frame you've chosen, what's printed
+on the strip, the grain's identity on this layer, which edge a leak comes from and how you're
+mixing it.
+
+Rebate only replaces a preset it wrote and you haven't changed: edit one and yours stays, delete
+one and it stays gone. Delete the whole `SW Rebate` folder to get them all back, or set the
+environment variable `STOATWORKS_ARENA_PRESETS=off` to stop it writing anything.
+
+---
+
 ## In Resolve, Vegas, Nuke and Natron
 
 The OpenFX build is the same film: the same stocks, curves, mask, grain, leak, scanner and
@@ -477,6 +528,13 @@ fine grain first. Raise Grain Size and Grain Amount, or choose Grain 800.
 **The grain looks the same on two layers.** Same seed, same clip time: give one a different
 Grain Seed.
 
+**Auto Levels jumps once, a few frames after loading.** From v0.3.2 it shouldn't. That was the
+frame the effect switched to Resolume's clock taking the gap between the two clocks as one step.
+If you still see it, it's a bug worth reporting, with the host and version.
+
+**A preset in Resolume's menu took my leak away.** Each preset sets every control it doesn't
+leave alone, and only Warm Leak has a leak. Raise Leak Amount again after picking it.
+
 **The effect does nothing at all.** A shader that won't compile looks just like that, and so
 does a buffer too large to allocate. The actual message is in the log:
 
@@ -486,16 +544,20 @@ Windows  %LOCALAPPDATA%\rebate\logs\rebate.YYYY-MM-DD.log
 ```
 
 It records the GL vendor and version at load, which shader failed if one did, and the buffer size
-if it couldn't be allocated.
+if it couldn't be allocated. From v0.3.2 the folder and the file are made when the effect first
+sets up its graphics, not when Resolume creates it, and on macOS an apostrophe in your home
+folder's name no longer stops the log being written.
 
 ---
 
 ## Known limits
 
-- **Not loaded into Resolume on macOS yet**, and nothing has driven the controls in a show. On
-  Windows it loads and renders in Arena, on software rendering, with every control as declared.
-  How 22 controls in six groups read in the inspector on a Mac and what a long session's clock
-  does to the grain are untested.
+- **On macOS, Resolume has only checked the presets**: all six listed and recalled exactly in
+  Arena 7.29, and drawn as stills. Nobody has watched it moving there, and nothing has driven
+  the controls in a show; the v0.3.2 fixes are proven by the harness, not in Resolume. On
+  Windows, v0.1.0 loads and renders in Arena, on software rendering, with every control as
+  declared; v0.3.2 on Windows: WINDOWS_PENDING. How 22 controls in six groups read in the
+  inspector on a Mac and what a long session's clock does to the grain are untested.
 - **The stocks are invented**, described by their parameters (γ, grain sites, fog, age), not
   measured from any real film. I chose the constants by reasoning and by eye on a test card.
 - **Three numbers per dye**, not spectral dye curves; no interlayer effects, no adjacency
@@ -505,11 +567,13 @@ if it couldn't be allocated.
 - **The scene is reduced into the film frame** by a four-tap filter, good enough for the
   reduction the formats need (at most about 1.6×).
 - **The rest of the strip is unexposed**: no neighbouring frames either side.
-- **The host clock handling has only met the harness's clock.** It's the same approach as the
-  fleet's readout effect, which has met Arena. This effect has too, on Windows, but nothing
-  there checked its clock.
+- **The host clock handling has only met the harness's clock**, which from v0.3.2 includes one in
+  milliseconds an hour in, the way Resolume's runs. It's the same approach as the fleet's
+  readout effect, which has met Arena. This effect has too, but nothing there checked its clock.
 - **Not verified at 4K**, only timed there.
-- **No presets.** The Stock menu is the nearest thing to a preset list.
+- **No Preset control.** In Resolume the six presets in its own menu (see
+  [Presets in Resolume's preset menu](#presets-in-resolumes-preset-menu)) are the nearest thing; in
+  the OpenFX build it's the Stock menu.
 - **The OpenFX build has never run in Vegas, Nuke or Natron**, and in Resolve only as a Fusion
   tool, on macOS: at the default controls, where it matched the test host to within 1/255, and
   with Encoding at Linear in Full behind conversions to and from linear, where it matched the

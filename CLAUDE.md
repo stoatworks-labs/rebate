@@ -38,8 +38,13 @@ scanner.
 
 ## Verify
 - Everything: `tools/verify.sh` (fresh universal build + glslc + the demo's shader
-  copies + every check at 320x180 AND 1280x720, `--cpu` and `--linear` included + --pipe +
-  the sweep + the bundle + the OpenFX bundle through ofxprobe, Encoding included, ~30 s)
+  copies + every check at 320x180 AND 1280x720, `--cpu`, `--linear`, `--clock`, `--glstate`
+  and `--alloc` included + --pipe + the constructor, twice + the repeated draws + the sweep +
+  the bundle + the OpenFX bundle through ofxprobe, Encoding included + the Arena presets, ~30 s).
+  v0.3.2's run: "all checks passed" in 18 steps, 54 `ok`, with three skips because nothing
+  was built beside the worktree: oxbow, ofxprobe and the `--quirks fusion` host. So v0.3.2's
+  OpenFX bundle has not been through ofxprobe; set `OFXPROBE` (or `REBATE_BRIDGE`) and
+  `OFXHOST` before claiming it
 - The demo's shaders and glyph table are still the plugin's: `python3 demo/tools/check_shaders.py`
 - The curve: slope γ, toe and shoulder where it says: `./build/rbtest --curve`
 - Push reads back γ × 1.15 and fog + 0.03: `./build/rbtest --push`
@@ -50,6 +55,19 @@ scanner.
 - Holes KS-sized and black, border unexposed, edge print light: `./build/rbtest --rebate`
 - Grain reproduces from its seed, at any raster: `./build/rbtest --seed`
 - The scanner's levels survive a resize: `./build/rbtest --resize`
+- Resolume's habits (v0.3.2): `--clock` (a host in milliseconds, then seconds, an hour in, its
+  unit voted on: the switch frame steps the levels by exactly α), `--glstate` (a dirtied host's
+  GL state all handed back, none of it reaching the passes), `--alloc` (a steady frame makes no
+  heap allocation)
+- `--construct`: the process's first constructor under 1 ms and no log folder until InitGL; run
+  it alone or first (verify.sh runs it twice: rbtest's own folder with a quote in its name, then
+  a plain one through `REBATE_LOG_DIR`)
+- `--repeat N` (any render) draws every frame N times at one host time, as Resolume does.
+  verify.sh's "repeat" step renders 40 frames (Auto Levels, Grain Amount 1, 35 mm, a leak) once
+  and `--repeat 3` and `cmp`s them, with frame 39 against 40 as its control
+- The Arena presets are current: verify.sh's "Arena presets" step runs the kit's
+  `arena_presets.py build . --check` (path overridable with `ARENA_PRESETS_KIT`; skipped loudly
+  without the backend checkout)
 - The checks can fail: `./build/rbtest --negative`; one perturbation verbosely:
   `./build/rbtest --perturb BITS --mask` (bits in `Model.h`)
 - The OpenFX build's CPU passes agree with the shaders: `./build/rbtest --cpu` (measures
@@ -61,6 +79,25 @@ scanner.
 - No dead controls: `python3 tools/sweep.py` (`--size WxH`, `--jobs N`)
 - Render cost: `./build/rbtest --bench` (best of three; the GPU here is shared)
 - What a host sees: `~/Projects/resolume/oxbow/build/oxbow probe build-universal/Rebate.bundle`
+
+## Arena presets
+- Six in Resolume's own menu, `presets/arena/Video Effects/SW Rebate/`: Fine 100 Clean,
+  Pushed 800, Expired Roll, Cross-Processed, Warm Leak, Orange Negative. No Preset control, so
+  all are Arena-only and **`presets/arena.json` is written by hand**. Ledger `RB01`
+  (`arena_presets_embed(rebate_core … RB01)`); FFGL only, the OpenFX build has none.
+- Edit `presets/arena.json`, then
+  `python3 ~/Projects/infrastructure/stoatworks-backend/resolume-presets/arena_presets.py build <worktree>`
+  for `presets/arena/**.xml`. Commit both: the build only embeds the XML.
+- Values are the sliders' 0..1 (see `Controls.cpp`); choices by option NAME, looked up in
+  `presets/arena-schema.json`. Every control not in `keep` is written, at its default if the
+  preset names none.
+- `keep`: Format, Edge Text On, Frame Number, Grain Seed, Leak Edge, Mix, Opacity. The About
+  block is never carried.
+- `presets/arena-schema.json` is `arena_presets.py harvest` against a running Arena; redo it when
+  a control changes. `check` and `shots` need Arena restarted on the new build.
+- `source/ArenaPresets.{h,cpp}` and `cmake/ArenaPresets.cmake` are vendored by the kit's
+  `sync.sh`; edit the master. The constructor calls `installBundled`, which writes only inside
+  Arena/Avenue, once per process, and never deletes: keep shipped names stable.
 
 ## Notes
 - **The film is a process, not a LUT.** Scene → crossover → log H → curve (coverage
@@ -91,6 +128,23 @@ scanner.
   11 ms a frame here. The film formats take four bilinear taps instead.
 - **The level buffers are 2 × 1 and never reallocated**, so a resize cannot clear the
   scanner's state. `--resize` checks it.
+- **Repeat draws:** Resolume draws every instant 2+ times at one SetTime. Rebate needs no
+  repeat guard because nothing steps per call: the grain is `floor(now × 24)` and the levels
+  step by dt, 0 on a repeat. Anything new that steps per call needs the fleet's guard
+  (`kRepeatSeconds` 0.0005, `kMaxRepeats` 8); verify.sh's repeat step catches it.
+- **Never step across a change of clock source.** The frame the unit vote settles steps
+  from the previous frame's host reading (`hostClockFrom`), not from the wall clock's last
+  reading: that gap, clamped to 0.25 s, moved the levels 63% in one frame.
+- **`HostGLState` (`GLState.h`)** wraps InitGL and ProcessOpenGL: the host's viewport, clear
+  colour, units 0-2 and the active unit, program, VAO, array and unpack buffers, read and draw
+  framebuffers and unpack alignment/row length saved and put back; blend, depth, scissor and
+  cull off and no unpack buffer while drawing. `ffglex::Scoped*` resets to 0, not to what it
+  found. `--glstate` dirties all of it first.
+- **The constructor must not shell out or touch the disk.** `diag::init()` is InitGL's (mkdir(2),
+  a component at a time, never `std::system`); a quote in the path broke the shell's `mkdir -p`.
+  The one disk access in the constructor is `installBundled`, inside Arena/Avenue only.
+- **A steady frame allocates nothing.** `uploadText` compares `frame::KeyOf` (a stack buffer)
+  before building the strip; `--alloc` counts. The demo's `keyOf` matches.
 - **`Perturb` bits are test hooks**, always 0 in the plugin; they exist so
   `--negative` can prove the checks fail.
 - **Parameter names must be unique** — `--set` and the sweep find them by name.
@@ -111,13 +165,15 @@ scanner.
   `encoding`…).
 
 ## Not done yet
-- **Never loaded into Resolume on macOS.** Everything numeric is measured offline on
-  macOS, plus an `oxbow` load. The Windows CI build of v0.1.0 passed the Arena gate
-  9 of 9 on win-lab (Arena 7.27.1, llvmpipe) on 2026-09-24; Grain Seed read
-  inconclusive there.
+- **In Resolume on macOS, only the presets** (v0.3.2, Arena 7.29: all six listed and
+  recalled exactly through REST, `arena_presets.py check`; drawn as stills, not checked
+  moving). Everything else numeric is measured offline on macOS, plus an `oxbow` load. The
+  Windows CI build of v0.1.0 passed the Arena gate 9 of 9 on win-lab (Arena 7.27.1,
+  llvmpipe) on 2026-09-24; Grain Seed read inconclusive there. v0.3.2 on Windows:
+  WINDOWS_PENDING.
 - Seen on the synthetic card and on Resolume's demo clips (the project video, through
   `--pipe`), never on camera footage of people or places.
-- No factory presets.
+- No factory presets and no Preset control; six Arena-only presets in Resolume's menu (v0.3.2).
 - **The OpenFX build has never been in Vegas, Nuke or Natron**, and in Resolve only as
   a Fusion tool: Resolve Studio 21.1 on macOS (2026-10-04), at the defaults, rendered
   six frames matching the test host at 24 fps, one pixel off by 1/255; and Encoding:
@@ -152,6 +208,8 @@ Verify a deploy **by content, never by status code** — a stale page answers 20
 ## Diagnostics
 
 `source/Diag.{h,cpp}` — log file only, no crash handler (this runs inside Resolume).
+The folder and file are made by InitGL's `diag::init()` (or the preset installer's one log
+line, inside Resolume), never by the constructor otherwise.
 
     ~/Library/Logs/rebate/rebate.YYYY-MM-DD.log        (macOS)
     %LOCALAPPDATA%\rebate\logs\rebate.YYYY-MM-DD.log   (Windows)

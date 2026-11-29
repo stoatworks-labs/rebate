@@ -4,10 +4,12 @@
 > (Anthropic), directed and reviewed by a human author. The film is measured rather than
 > taken on trust: an offline harness drives the real plugin class in a headless GL context and
 > reads each claim back out of the picture, with twelve negative controls to show every check
-> can fail. It has **never been loaded into Resolume on macOS**. On a Mac the only host it's met
+> can fail. On macOS, Resolume has **only checked v0.3.2's presets**: Arena 7.29 loads it, lists
+> all six and recalls each one exactly through Arena's REST API, and each was drawn there as a
+> still on a test picture, never watched moving. Otherwise the only host it's rendered in on a Mac
 > is [oxbow](https://github.com/stoatworks-labs/oxbow), which is a real FFGL host but isn't
 > Resolume. On Windows, a build of v0.1.0 loads, registers and renders in Resolume Arena 7.27.1
-> with every control as declared, on software rendering. The
+> with every control as declared, on software rendering; v0.3.2 on Windows: WINDOWS_PENDING. The
 > [OpenFX build](#openfx--resolve-vegas-nuke-natron) renders the same film on the CPU and is
 > checked against the shaders pixel for pixel. As a Fusion tool in DaVinci Resolve Studio 21.1
 > on macOS it renders what the fleet's command-line OFX test host does, to within 1/255, and
@@ -162,6 +164,37 @@ profile, on a 35 mm strip. It's manual rather than auto so that Exposure, Age an
 do what they say out of the box. Turn on Auto Levels for footage that needs the
 lab's help.
 
+## Presets in Resolume's preset menu
+
+From v0.3.2, Resolume's own preset menu (the dropdown at the top of the effect's panel) has six
+presets for SW Rebate. Rebate has no Preset control, so all six are Arena-only. Each sets every
+control it doesn't leave alone (below), so anything a preset doesn't mention goes back to its
+default: a manual scan, C-41, Mask On, no leak. Picking Fine 100 Clean after Warm Leak takes the
+leak away.
+
+- **Fine 100 Clean**: Fine 100, normally exposed, light grain (0.25) in one-pixel cells. The
+  cleanest film there is here.
+- **Pushed 800**: Grain 800 a stop under and pushed two stops: more contrast, more fog, and heavy
+  grain (0.45) in 2 px cells.
+- **Expired Roll**: Expired 400 a stop over, with 0.2 of Age on top of its own, grain 0.5 in 2 px
+  cells. The manual scan leaves the shadows blue and the highlights warm.
+- **Cross-Processed**: Slide 100 under Cross, a stop under: steep, no orange mask, warm in the
+  shadows.
+- **Warm Leak**: the default Portrait 400 with a leak four stops over mid grey at its edge, at
+  full warmth, falling off over half a frame height. It comes in from whichever edge Leak Edge is
+  set to.
+- **Orange Negative**: the default Portrait 400 in View: Negative, the film itself on a light box.
+
+There's nothing to install: the first time Arena or Avenue loads Rebate, it writes them into
+`Documents/Resolume Arena/Presets/Video Effects/SW Rebate/` (Avenue's own folders in Avenue)
+before Resolume reads that folder. Loaded anywhere but Resolume it writes nothing, and the
+OpenFX build carries none. No preset touches Format, Edge Text On, Frame Number, Grain Seed,
+Leak Edge, Mix or Arena's own Opacity: the frame you've chosen, what's printed on the strip, the
+grain's identity, which edge a leak comes from and how you're mixing it. Rebate only replaces a
+preset it wrote and you haven't changed: edit one and yours stays, delete one and it stays gone.
+Delete the `SW Rebate` folder to get them all back, or set `STOATWORKS_ARENA_PRESETS=off` to
+stop it writing anything.
+
 ## OpenFX — Resolve, Vegas, Nuke, Natron
 
 The same film also builds as an OpenFX plugin, **Rebate** in the **Stoatworks**
@@ -240,11 +273,34 @@ and the scan is opaque.
 
 ## Status
 
-**v0.3.1, 19 October 2026, and still early days.** v0.3.1 turns the sprocket holes the
+**v0.3.2, and still early days.** v0.3.1 (19 October 2026) turned the sprocket holes the
 right way round in both builds: every release before it drew them through 90°. v0.3.0
 added the OpenFX build's **Encoding** control (sRGB / Linear), and v0.2.0, the same day,
 added the OpenFX build. Apart from the holes and the edge print, the Resolume build
-renders as it did at v0.1.0.
+renders as it did at v0.1.0. v0.3.2 adds the [presets above](#presets-in-resolumes-preset-menu)
+and fixes four things in the Resolume build:
+
+- **Auto Levels no longer jumps once, just after loading.** For its first few frames the
+  effect runs on its own clock while it works out whether Resolume counts in seconds or
+  milliseconds. The frame it switched to Resolume's clock took the gap between the two clocks
+  as one step, so with Auto Levels on the levels moved 63% of the way to the new measurement in
+  that one frame instead of settling over a quarter of a second. That frame now steps like any
+  other.
+- **It loads faster.** On a Mac, creating the first one ran a shell command to make the log
+  folder, which took 3–6 ms, and an apostrophe in your home folder's name stopped the log being
+  written at all. Creating one now takes about 25 µs, and the log folder is made without a shell
+  when the effect first sets up its graphics.
+- **It hands Resolume's graphics state back as it found it**, so it no longer disturbs other
+  effects' drawing or Resolume's own. Ten pieces of state were left changed, among them how
+  pixel rows are unpacked, the clear colour and the textures bound. And a host that left
+  blending, scissor or culling on could change Rebate's own picture; the effect now turns them
+  off while it draws.
+- **A steady frame does no needless work.** The edge print was rebuilt in memory every frame
+  only to find it hadn't changed; it's now rebuilt only when what it says changes.
+
+Resolume draws each frame more than once, for its preview, its output and its thumbnails, at
+the same time. Nothing in Rebate moves unless that time does, so every one of those draws gives
+the same picture, and from v0.3.2 a check holds it to that.
 
 ### Measured offline, on macOS
 
@@ -264,6 +320,12 @@ it shows, in numbers:
 | `--rebate` | the holes transmit 1 − 1.4e-7 and measure **1.9810 mm** along the strip by **2.7940 mm** across it, 2e-4 mm from the KS hole's published 0.078 × 0.110 in; the border's density equals the unexposed picture's **exactly**; in the positive the holes and the border are **exactly 0** and the edge print reaches 0.84–1.0 |
 | `--seed` | the same seed and frame twice: **0** differing values; another seed or the next film frame: 93% differ; the 320×180 render is bit-identical to the top-left of a 1280×720 one |
 | `--resize` | across a resize to twice the raster the scanner's levels move exactly one smoothing step: **0.064493** of the way, α = 0.064493 |
+| `--clock` | from v0.3.2: a host clock in milliseconds, an hour in as Resolume's is once a show's running, then one in seconds, with no unit declared, so the effect's own vote has to settle it. Every frame, the switch frame included, moves the levels exactly one smoothing step (α, within 1e-4). v0.3.1 moved them **0.632** of the way on the switch frame |
+| `--glstate` | from v0.3.2: a host that leaves its own program, vertex array, framebuffers, buffers, clear colour, textures on units 0–3 with unit 3 active, blending, a depth test, scissor, culling, an unpack buffer and odd alignments set gets all of it back, and none of it reaches the passes. v0.3.1 left **10** items changed, and under that host **188,036** values of its picture differed |
+| `--construct` | from v0.3.2: 50 constructions in a fresh process, the first about **25 µs** (budget 1 ms), no log folder made by any of them, and after InitGL a log in a folder with a quote in its name. v0.3.1's first took 3.4–5.6 ms, and through that folder logged nothing |
+| `--alloc` | from v0.3.2: 40 steady frames (35 mm, edge print, grain and Auto Levels on) make **0** heap allocations. v0.3.1 made 80 |
+| repeated draws | from v0.3.2, in `verify.sh`: 40 frames of the moving card with Auto Levels, full grain, a leak and the 35 mm strip, each drawn three times at one host time, are byte-identical to the same frames drawn once (and frame 39 differs from frame 40, so the comparison can see a change) |
+| Arena presets | from v0.3.2: the preset XML compiled into the plugin is what `presets/arena.json` says (the preset kit's `build . --check`) |
 | `--negative` | twelve perturbed models — γ × 0.9, push at half rate, Mask Off, couplers never consumed, grain ∝ density, a leak added after the curve, a cool leak, a scanner expecting no mask, opaque holes, holes turned through 90°, the seed left out of the hash, a resize that re-primes — each **fails** its check |
 | mutation | one character of the shipped GLSL (`Capacity ) - a` → `Capacity ) + a` in the mask) was caught by `--curve`, `--push`, `--mask`, `--grain`, `--leak` and `--rebate`, then reverted |
 | `tools/sweep.py` | all **22** controls measurably change the picture |
@@ -277,6 +339,14 @@ Render cost at the defaults, best of three runs of 60 frames after a warm-up,
 tenth of a 60 fps frame. Auto Levels adds its block reduction, about 0.6 ms at 4K.
 Those are macOS figures only.
 
+### In Resolume, on macOS
+
+**Resolume Arena 7.29** (this Mac), v0.3.2: Resolume has only checked the presets. Rebate
+loaded, and every one of the six is listed under SW Rebate and recalls exactly the values
+`presets/arena.json` asks for, read back through Arena's REST API. Each was drawn there as a
+still on a test picture; none was watched moving, so the fixes above are proven by the
+harness, not in Resolume.
+
 ### In Resolume, on Windows
 
 **Resolume Arena 7.27.1** (win-lab, Mesa llvmpipe, no GPU, 2026-09-24): a CI build of
@@ -284,13 +354,15 @@ v0.1.0 loads from Extra Effects and registers as `SW Rebate` / `RB01` / effect, 
 controls match the declaration in name, order, type, range and default, it renders, and
 Arena's log stays clean: 9 of 9 of the fleet gate's checks. 22 controls moved the
 picture, 7 of them under a precondition; Grain Seed read inconclusive. Software
-rendering says nothing about a GPU or about speed.
+rendering says nothing about a GPU or about speed. v0.3.2 on Windows: WINDOWS_PENDING.
 
 ### Not established
 
-It's **never been loaded into Resolume on macOS**. Everything above the Windows
-section was compiled, rendered and measured offline against the real plugin class in a
-headless CGL context, plus an `oxbow` load. How 22 controls in six groups look
+**In Resolume on macOS only the presets have been checked**, through Arena's REST API.
+Nobody has watched Rebate in Arena's own window, moving, or in a show, and the v0.3.2 fixes
+haven't been watched in Resolume. Everything else above the Resolume sections was compiled,
+rendered and measured offline against the real plugin class in a headless CGL context, plus
+an `oxbow` load. How 22 controls in six groups look
 in Arena's inspector on a Mac, whether the stock list reads well, and what the host's clock
 does to the grain's film frame over a long session are all untested. So far the look has
 only been seen on a synthetic test card and on Resolume's bundled demo clips through
@@ -362,6 +434,9 @@ clock:
 ./build/rbtest --list                                  # every control, kind and default
 ./build/rbtest --curve --push --mask --grain           # each claim, measured
 ./build/rbtest --leak --cross --rebate --seed --resize
+./build/rbtest --clock --glstate --alloc               # Resolume's clock, its GL state, a steady frame
+./build/rbtest --construct                             # a constructor takes microseconds (run it alone)
+./build/rbtest --frames 40 --repeat 3 --out /tmp/f.png # every frame drawn three times, as Resolume does
 ./build/rbtest --negative                              # and the checks can fail
 ./build/rbtest --cpu                                   # the OpenFX build's CPU copy agrees with the shaders
 ./build/rbtest --bench                                 # 720p through 4K
@@ -381,6 +456,11 @@ ffmpeg -i in.mov -f rawvideo -pix_fmt rgba - \
 
 `--engine cpu` sends the same frames through the OpenFX build's CPU render instead
 of GL, with no host.
+
+The presets in Resolume's menu are `presets/arena.json`. `arena_presets.py build .`, from the
+fleet's preset kit (stoatworks-backend/resolume-presets), turns it into the XML under
+`presets/arena/`, which is committed and compiled into the plugin, and `tools/verify.sh` checks
+the XML is current.
 
 See [`CLAUDE.md`](CLAUDE.md) for the full command reference and
 [`AGENTS.md`](AGENTS.md) for the model and the traps.
