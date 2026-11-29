@@ -34,7 +34,8 @@
 namespace rebate::diag
 {
 
-/// Open the log file and record the plugin build, once per process.
+/// Open the log file and record the plugin build, once per process. Called
+/// from InitGL, never from a constructor: it makes a folder and writes a line.
 void init();
 
 void info( const std::string& message );

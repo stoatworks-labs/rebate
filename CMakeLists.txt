@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.15)
 
 project(Rebate
-    VERSION 0.3.1
+    VERSION 0.3.2
     LANGUAGES CXX
 )
 
@@ -106,18 +106,28 @@ add_library(rebate_core OBJECT
     source/StoatworksAboutParams.h
     source/Diag.h
     source/Diag.cpp
+    source/GLState.h
     source/PassBuffer.h
     source/PassBuffer.cpp
     source/Shaders.h
     source/Shaders.cpp
     source/Rebate.h
     source/Rebate.cpp
+    source/ArenaPresets.h
+    source/ArenaPresets.cpp
 )
 
 target_include_directories(rebate_core PUBLIC source)
 target_link_libraries(rebate_core PUBLIC ffgl::sdk rebate_model)
 target_compile_definitions(rebate_core PUBLIC REBATE_VERSION="${PROJECT_VERSION}")
 set_target_properties(rebate_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+# Arena-native presets (presets/arena/**.xml, built by arena_presets.py),
+# written into Resolume's preset folder on first load under a ledger keyed by
+# RB01. See source/ArenaPresets.h.
+# Anywhere but Resolume it writes nothing.
+include(cmake/ArenaPresets.cmake)
+arena_presets_embed(rebate_core "${CMAKE_CURRENT_SOURCE_DIR}/presets/arena" RB01)
 
 find_package(Threads REQUIRED)
 target_link_libraries(rebate_core PUBLIC Threads::Threads)

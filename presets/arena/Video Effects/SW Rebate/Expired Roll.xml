@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<Preset name="Expired Roll" uniqueId="RB01" className="SW Rebate">
+  <versionInfo name="Resolume Arena" majorVersion="7" minorVersion="29" microVersion="0" revision="33052"/>
+  <RenderPass name="SW Rebate" type="DryWetEffect" uniqueTypeId="RB01" uniqueId="7327597605328" baseType="DryWetEffect">
+    <Params name="Params">
+    </Params>
+    <RenderPass name="SW Rebate" type="FFGLEffect" uniqueTypeId="RB01" uniqueId="4571192686594" baseType="Effect" dwType="Effect">
+      <Params name="Params">
+        <ParamRange name="Exposure" T="DOUBLE" default="0.5" value="0.583333">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamChoice name="Stock" T="FLOAT" default="1" value="4" storeChoices="0"/>
+        <ParamRange name="Push" T="DOUBLE" default="0.25" value="0.25">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Age" T="DOUBLE" default="0" value="0.2">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamChoice name="Process" T="FLOAT" default="0" value="0" storeChoices="0"/>
+        <Param name="Mask On" T="BOOL" default="1" value="1"/>
+        <ParamRange name="Grain Amount" T="DOUBLE" default="0.3499999940395355" value="0.5">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Grain Size" T="DOUBLE" default="0.194987490773201" value="0.333333">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Leak Amount" T="DOUBLE" default="0" value="0">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Leak Warmth" T="DOUBLE" default="0.800000011920929" value="0.800000011920929">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Leak Spread" T="DOUBLE" default="0.5981040000915527" value="0.5981040000915527">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamChoice name="View" T="FLOAT" default="0" value="0" storeChoices="0"/>
+        <Param name="Auto Levels" T="BOOL" default="0" value="0"/>
+        <ParamRange name="Black Point" T="DOUBLE" default="0.0833333283662796" value="0.0833333283662796">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="White Point" T="DOUBLE" default="0.2708333134651184" value="0.2708333134651184">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Scanner Gamma" T="DOUBLE" default="0.5" value="0.5">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+      </Params>
+      <FFGLPlugin name="FFGLPlugin" uniqueId="RB01"/>
+    </RenderPass>
+  </RenderPass>
+</Preset>

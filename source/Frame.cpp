@@ -120,12 +120,17 @@ Geometry Compute( int format, int width, int height )
 	return g;
 }
 
+TextKey KeyOf( const Geometry& g, const char* code, int frameNumber, bool on )
+{
+	TextKey key;
+	std::snprintf( key.text, sizeof( key.text ), "%d|%.6f|%s|%d|%d", g.format, g.stripLeftMm, code, frameNumber, on ? 1 : 0 );
+	return key;
+}
+
 TextStrip BuildText( const Geometry& g, const char* code, int frameNumber, bool on )
 {
 	TextStrip strip;
-	char key[ 128 ];
-	std::snprintf( key, sizeof( key ), "%d|%.6f|%s|%d|%d", g.format, g.stripLeftMm, code, frameNumber, on ? 1 : 0 );
-	strip.key = key;
+	strip.key = KeyOf( g, code, frameNumber, on ).text;
 
 	const double spanMm = g.format == kFull ? 1.0 : -2.0 * g.stripLeftMm;
 	strip.width         = std::max( 1, static_cast< int >( std::ceil( spanMm * kGlyphRowsPerMm ) ) );

@@ -1,0 +1,214 @@
+{
+  "SW Rebate": {
+    "uid": "RB01",
+    "kind": "effect",
+    "harvested_from": "Arena 7.29.0",
+    "params": [
+      {
+        "name": "Opacity",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 1.0,
+        "drywet": true
+      },
+      {
+        "name": "Exposure",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Stock",
+        "type": "choice",
+        "options": [
+          "Fine 100",
+          "Portrait 400",
+          "Grain 800",
+          "Slide 100",
+          "Expired 400"
+        ],
+        "default": "Portrait 400",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0
+        ],
+        "default_value": 1.0
+      },
+      {
+        "name": "Push",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.25
+      },
+      {
+        "name": "Age",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      {
+        "name": "Process",
+        "type": "choice",
+        "options": [
+          "C-41",
+          "E-6",
+          "Cross"
+        ],
+        "default": "C-41",
+        "values": [
+          0.0,
+          1.0,
+          2.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Mask On",
+        "type": "bool",
+        "default": true
+      },
+      {
+        "name": "Grain Amount",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.3499999940395355
+      },
+      {
+        "name": "Grain Size",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.194987490773201
+      },
+      {
+        "name": "Grain Seed",
+        "type": "range",
+        "min": 0.0,
+        "max": 999.0,
+        "default": 1.0
+      },
+      {
+        "name": "Leak Amount",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      {
+        "name": "Leak Edge",
+        "type": "choice",
+        "options": [
+          "Left",
+          "Right",
+          "Top",
+          "Bottom"
+        ],
+        "default": "Right",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0
+        ],
+        "default_value": 1.0
+      },
+      {
+        "name": "Leak Warmth",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.800000011920929
+      },
+      {
+        "name": "Leak Spread",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5981040000915527
+      },
+      {
+        "name": "View",
+        "type": "choice",
+        "options": [
+          "Positive",
+          "Negative"
+        ],
+        "default": "Positive",
+        "values": [
+          0.0,
+          1.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Auto Levels",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "Black Point",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0833333283662796
+      },
+      {
+        "name": "White Point",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.2708333134651184
+      },
+      {
+        "name": "Scanner Gamma",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Format",
+        "type": "choice",
+        "options": [
+          "Full",
+          "6x6",
+          "35 mm"
+        ],
+        "default": "35 mm",
+        "values": [
+          0.0,
+          1.0,
+          2.0
+        ],
+        "default_value": 2.0
+      },
+      {
+        "name": "Edge Text On",
+        "type": "bool",
+        "default": true
+      },
+      {
+        "name": "Frame Number",
+        "type": "range",
+        "min": 0.0,
+        "max": 99.0,
+        "default": 12.0
+      },
+      {
+        "name": "Mix",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 1.0
+      }
+    ]
+  }
+}

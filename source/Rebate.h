@@ -62,6 +62,12 @@ public:
 	/// voting to infer one.
 	void SetClockScaleForTest( double scale );
 
+	/// Clock test hook: the steady clock's reading, in seconds, for the next
+	/// frames; negative (the default) reads the real one. So the harness can
+	/// drive a host clock in milliseconds and let the unit voting decide, in
+	/// lockstep with a wall clock it controls (`rbtest --clock`).
+	void SetWallClockForTest( double seconds );
+
 	/// Negative-control hooks, a bitmask of `model::Perturb`. Always 0 in the
 	/// plugin; each bit perturbs the model so a check can be shown to fail.
 	void SetPerturbForTest( int bits );
@@ -151,7 +157,7 @@ private:
 	GLuint textTexture = 0;
 	int textWidth      = 1;
 	int textHeight     = 14;
-	std::string textKey;
+	std::string textKey;///< what the uploaded strip says; frame::KeyOf
 
 	//--- the clock (readout's unit voting) -----------------------------------
 	bool hostTimeSeen   = false;
@@ -163,6 +169,10 @@ private:
 	int millisVotes     = 0;
 	double lastNow      = -1.0;
 	int clockFrames     = 0;
+	/// Set on the frame the unit is settled: the previous frame's reading on
+	/// the host's clock, which the step is taken from. -1 otherwise.
+	double hostClockFrom = -1.0;
+	double testWall      = -1.0;///< SetWallClockForTest; < 0 is the real clock
 
 	int perturb = 0;
 

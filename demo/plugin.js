@@ -859,10 +859,13 @@ function drawLabel(strip, text, centre, line) {
 
 const wrap100 = (n) => ((n % 100) + 100) % 100;
 
+/** `frame::KeyOf` — what `buildText` would draw, without drawing it. */
+const keyOf = (g, code, frameNumber, on) => `${g.format}|${g.stripLeftMm.toFixed(6)}|${code}|${frameNumber}|${on ? 1 : 0}`;
+
 /** `frame::BuildText` — the edge print as a bitmap, and the key it was drawn for. */
 function buildText(g, code, frameNumber, on) {
   const strip = { width: 1, height: 14, pixels: null, key: '' };
-  strip.key = `${g.format}|${g.stripLeftMm.toFixed(6)}|${code}|${frameNumber}|${on ? 1 : 0}`;
+  strip.key = keyOf(g, code, frameNumber, on);
 
   const spanMm = g.format === kFull ? 1.0 : -2.0 * g.stripLeftMm;
   strip.width = Math.max(1, Math.ceil(spanMm * kGlyphRowsPerMm));
@@ -1074,10 +1077,10 @@ function createRenderer(gl, quad) {
   let textHeight = 14;
   let textKey = '';
 
-  /** `Rebate::uploadText` — rebuilt only when what it says changes. */
+  /** `Rebate::uploadText` — rebuilt only when what it says changes, and the key asked first. */
   function uploadText(geometry, code, frameNumber, on) {
+    if (keyOf(geometry, code, frameNumber, on) === textKey) return;
     const strip = buildText(geometry, code, frameNumber, on);
-    if (strip.key === textKey) return;
 
     gl.bindTexture(gl.TEXTURE_2D, textTexture);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);

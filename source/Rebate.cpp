@@ -1,7 +1,10 @@
 #include "Rebate.h"
 
+#include "ArenaPresets.h"
+
 #include "Controls.h"
 #include "Diag.h"
+#include "GLState.h"
 #include "Model.h"
 #include "Shaders.h"
 
@@ -55,6 +58,18 @@ std::string glStringOrUnknown( GLenum name )
 } // namespace
 
 //---------------------------------------------------------------------------
+namespace
+{
+// The preset installer logs once, from the first constructor in Resolume, which
+// can come before InitGL has opened the log: open it here (idempotent, and
+// mkdir(2) rather than a shell) rather than lose the line.
+void presetLog( const std::string& message )
+{
+	rebate::diag::init();
+	rebate::diag::info( message );
+}
+} // namespace
+
 Rebate::Rebate()
 {
 	SetMinInputs( 1 );
@@ -172,12 +187,26 @@ Rebate::Rebate()
 
 	FFGLLog::LogToHost( "Created Rebate effect" );
 
-	diag::init();
+	//No diag::init() here: InitGL opens the log. A constructor must take
+	//microseconds -- Arena 7.29 deinitialises one instance on another thread
+	//while it constructs the next, and the SDK's prototype can be deleted
+	//mid-instantiateGL behind a slow one -- and the first construction in the
+	//process used to fork a shell for `mkdir -p` and write the log's first
+	//line. `rbtest --construct` holds it to that.
+
+	// Resolume's own preset menu: write the bundled presets into its preset
+	// folder before Arena reads it. Once per process; nothing outside Resolume.
+	stoatworks::arena_presets::installBundled( &presetLog );
 }
 
 //---------------------------------------------------------------------------
 FFResult Rebate::InitGL( const FFGLViewportStruct* vp )
 {
+	//The quad's setup binds a vertex array and an array buffer through
+	//scopes that leave 0 behind; the host's go back.
+	const HostGLState hostState;
+
+	diag::init();//once per process; makes the log folder, with mkdir(2)
 	diag::info( std::string( "GL vendor=" ) + glStringOrUnknown( GL_VENDOR )
 	            + " renderer=" + glStringOrUnknown( GL_RENDERER )
 	            + " version=" + glStringOrUnknown( GL_VERSION ) );
@@ -242,7 +271,7 @@ FFResult Rebate::SetTime( double time )
 //sits between 1 and 1000.
 double Rebate::nowSeconds()
 {
-	const double wallNow = wallSeconds();
+	const double wallNow = testWall >= 0.0 ? testWall : wallSeconds();
 	if( wallStart < 0.0 )
 		wallStart = wallNow;
 
@@ -266,7 +295,17 @@ double Rebate::nowSeconds()
 				++millisVotes;
 
 			if( secondsVotes >= kClockVotes || millisVotes >= kClockVotes )
+			{
 				clockScale = millisVotes > secondsVotes ? 0.001 : 1.0;
+				//This frame's reading is the host's and the last one was the
+				//wall clock's, so the difference between them is not a step:
+				//it is the gap between two clocks' origins, which on
+				//Resolume (an hour in, say) the 0.25 s clamp turned into the
+				//levels moving 63% of the way in one frame. Step from the
+				//previous frame's host time instead, in the unit just
+				//settled: the host's own step.
+				hostClockFrom = lastRawTime * clockScale;
+			}
 		}
 	}
 	lastRawTime  = raw;
@@ -310,9 +349,14 @@ render::HostValues Rebate::hostValues() const
 //---------------------------------------------------------------------------
 bool Rebate::uploadText( const frame::Geometry& geometry, const char* code, int frameNumber, bool on )
 {
-	frame::TextStrip strip = frame::BuildText( geometry, code, frameNumber, on );
-	if( strip.key == textKey && textTexture != 0 )
+	//The key first, into a buffer on the stack: building the strip (a vector
+	//and a string on the heap, and every label drawn) only to compare its key
+	//was work done every frame for the few frames on which the print changes.
+	const frame::TextKey key = frame::KeyOf( geometry, code, frameNumber, on );
+	if( textTexture != 0 && textKey == key.text )
 		return true;
+
+	const frame::TextStrip strip = frame::BuildText( geometry, code, frameNumber, on );
 
 	glBindTexture( GL_TEXTURE_2D, textTexture );
 	glPixelStorei( GL_UNPACK_ALIGNMENT, 1 );
@@ -343,10 +387,13 @@ FFResult Rebate::ProcessOpenGL( ProcessOpenGLStruct* pGL )
 	const int width  = static_cast< int >( input.Width );
 	const int height = static_cast< int >( input.Height );
 
-	//The host's viewport, read before anything of ours changes it.
-	//ScopedFBOBinding restores the framebuffer binding and only that.
-	GLint hostViewport[ 4 ] = { 0, 0, 0, 0 };
-	glGetIntegerv( GL_VIEWPORT, hostViewport );
+	//Everything of the host's we touch, back as it was on every way out; and
+	//no blend, depth, scissor or cull while we draw. See GLState.h.
+	const HostGLState hostState;
+
+	//The host's viewport, for the scan pass. The passes before it set their
+	//own; hostState puts the host's back on the way out.
+	const GLint* const hostViewport = hostState.viewport;
 
 	//---------------------------------------------------------------------
 	// The clock. Only two things read it: the grain's film frame, and the
@@ -354,7 +401,15 @@ FFResult Rebate::ProcessOpenGL( ProcessOpenGLStruct* pGL )
 	// absolute crosses into GLSL.
 	//---------------------------------------------------------------------
 	const double now = nowSeconds();
-	double dt        = 0.0;
+	if( hostClockFrom >= 0.0 )
+	{
+		//The frame the host's clock takes over from the wall clock: step
+		//from the previous frame's reading on the host's clock.
+		if( lastNow >= 0.0 )
+			lastNow = hostClockFrom;
+		hostClockFrom = -1.0;
+	}
+	double dt = 0.0;
 	if( lastNow >= 0.0 )
 		dt = std::clamp( now - lastNow, 0.0, kMaxFrameDelta );
 	lastNow = now;
@@ -654,6 +709,11 @@ FFResult Rebate::SetTextParameter( unsigned int index, const char* value )
 void Rebate::SetClockScaleForTest( double scale )
 {
 	clockScale = scale;
+}
+
+void Rebate::SetWallClockForTest( double seconds )
+{
+	testWall = seconds;
 }
 
 void Rebate::SetPerturbForTest( int bits )

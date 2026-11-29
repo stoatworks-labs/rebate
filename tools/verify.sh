@@ -34,11 +34,27 @@
 #                   --rebate    holes KS-sized and black, border unexposed, print lighter
 #                   --seed      grain bit-identical for a seed, at any raster
 #                   --resize    the scanner's levels survive a resize
+#                   --clock     a host in milliseconds, as Resolume: the unit
+#                               voting decides it, and the frame the host's
+#                               clock takes over from the wall clock steps
+#                               the levels by one frame, not 0.25 s
+#                   --glstate   the host's GL state comes back as it was, and
+#                               none of it (blend, scissor, cull, an unpack
+#                               buffer) reaches the passes
+#                   --alloc     a steady frame allocates nothing on the heap
 #                   --negative  every one of those FAILS on a perturbed model
 #                   --cpu       the OpenFX build's CPU copy of the passes
 #                               agrees with the shaders, and a control fails
 #                   --linear    the OpenFX build's Encoding: Linear is the
 #                               sRGB path without its decode and encode
+#   construct     a constructor takes microseconds and touches no file: the
+#                 log folder is InitGL's job, made with mkdir(2). Once with a
+#                 quote in the folder's name (a shell-quoted mkdir fails on it)
+#                 and once without (the old constructor made it).
+#   repeat        Resolume draws each instant two or more times (preview,
+#                 output, thumbnails) at the same host time: every frame drawn
+#                 three times must give the same picture, byte for byte, as
+#                 drawn once.
 #   sweep         does every control change the picture. A GLSL uniform whose
 #                 name does not match the C++ is ignored without a word.
 #   bench         the render cost, for the record. Not pass/fail.
@@ -196,7 +212,7 @@ fi
 
 for size in 320x180 1280x720; do
 	step "physics at $size"
-	for check in curve push mask grain leak cross rebate seed resize negative cpu linear; do
+	for check in curve push mask grain leak cross rebate seed resize clock glstate alloc negative cpu linear; do
 		if out=$("$RBTEST" --$check --size $size 2>&1); then
 			pass "rbtest --$check: $( printf '%s\n' "$out" | grep -v '^$' | tail -1 )"
 		else
@@ -244,6 +260,53 @@ else
 	fail "a closed stdout gave exit $status, not 1"
 fi
 rm -f "$raw" "$cues"
+
+#---------------------------------------------------------------------------
+# The constructor: each run is a process of its own, because the log is
+# opened once per process. rbtest makes a fresh folder with a quote in its
+# name unless REBATE_LOG_DIR names one; the second run names a plain one.
+#---------------------------------------------------------------------------
+step "construct"
+plain="$( mktemp -d )"
+for label in "a quote in the log folder's name" "a plain log folder"; do
+	if [ "$label" = "a plain log folder" ]; then
+		out=$( REBATE_LOG_DIR="$plain/logs" "$RBTEST" --construct --size 320x180 2>&1 )
+	else
+		out=$( env -u REBATE_LOG_DIR "$RBTEST" --construct --size 320x180 2>&1 )
+	fi
+	if [ $? -eq 0 ]; then
+		pass "$label: $( printf '%s\n' "$out" | grep '^construct: [0-9]' )"
+	else
+		fail "rbtest --construct, $label"
+		printf '%s\n' "$out" | sed 's/^/      /'
+	fi
+done
+rm -rf "$plain"
+
+#---------------------------------------------------------------------------
+# Each instant drawn three times, as Resolume draws its preview, its output and
+# its thumbnails, must be the picture drawn once: nothing may step per call.
+# Auto Levels (the one thing smoothed over time), grain (the film frame), a
+# leak and the 35 mm strip, over 40 frames of the moving card. The control:
+# frame 39 against frame 40 must differ, or the comparison could see nothing.
+#---------------------------------------------------------------------------
+step "repeat"
+dir="$( mktemp -d )"
+args=( --size 320x180 --set "Auto Levels=1" --set "Grain Amount=1" --set "Format=2" --set "Leak Amount=0.5" )
+if "$RBTEST" "${args[@]}" --frames 40 --repeat 1 --out "$dir/once.png" >/dev/null 2>&1 \
+   && "$RBTEST" "${args[@]}" --frames 40 --repeat 3 --out "$dir/thrice.png" >/dev/null 2>&1 \
+   && "$RBTEST" "${args[@]}" --frames 39 --repeat 1 --out "$dir/before.png" >/dev/null 2>&1; then
+	if cmp -s "$dir/once.png" "$dir/before.png"; then
+		fail "frames 39 and 40 render the same -- the repeat comparison cannot see a difference"
+	elif cmp -s "$dir/once.png" "$dir/thrice.png"; then
+		pass "40 frames drawn three times each are byte-identical to drawn once (and frame 39 differs from 40)"
+	else
+		fail "drawing each frame three times changes the picture -- something steps per call, not per host time"
+	fi
+else
+	fail "rbtest --repeat did not render"
+fi
+rm -rf "$dir"
 
 step "sweep"
 if out=$(python3 tools/sweep.py --binary "$RBTEST" 2>/dev/null); then
@@ -486,6 +549,22 @@ PY
 				;;
 		esac
 	fi
+fi
+
+# ---------------------------------------------------------------------------
+# Arena presets: the XML compiled into the plugin (presets/arena/**.xml) must be
+# what presets/arena.json says, built by the fleet kit in
+# stoatworks-backend/resolume-presets. The kit lives outside this repo, so a
+# machine without the backend checkout skips the check.
+# ---------------------------------------------------------------------------
+step "Arena presets"
+KIT="${ARENA_PRESETS_KIT:-$HOME/Projects/infrastructure/stoatworks-backend/resolume-presets/arena_presets.py}"
+if [[ ! -f "$KIT" ]]; then
+	printf '   skipped: no kit at %s -- presets/arena/**.xml is UNCHECKED\n' "$KIT"
+elif python3 "$KIT" build . --check >/dev/null 2>&1; then
+	pass "presets/arena/**.xml agrees with presets/arena.json"
+else
+	fail "presets/arena/**.xml is stale: run $KIT build ."
 fi
 
 printf '\n'

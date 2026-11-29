@@ -76,4 +76,14 @@ struct TextStrip
 
 TextStrip BuildText( const Geometry& geometry, const char* code, int frameNumber, bool on );
 
+/// What `BuildText` would draw, as its `key`, in a buffer rather than on the
+/// heap: the FFGL plugin asks every frame and builds the strip only when the
+/// answer changes.
+struct TextKey
+{
+	char text[ 128 ];
+};
+
+TextKey KeyOf( const Geometry& geometry, const char* code, int frameNumber, bool on );
+
 } // namespace rebate::frame

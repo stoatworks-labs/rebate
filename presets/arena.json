@@ -1,0 +1,42 @@
+{
+  "SW Rebate": {
+    "kind": "effect",
+    "uid": "RB01",
+    "keep": [
+      "Format",
+      "Edge Text On",
+      "Frame Number",
+      "Grain Seed",
+      "Leak Edge",
+      "Mix",
+      "Opacity"
+    ],
+    "presets": [
+      {
+        "name": "Fine 100 Clean",
+        "params": {"Exposure": 0.5, "Stock": "Fine 100", "Grain Amount": 0.25, "Grain Size": 0}
+      },
+      {
+        "name": "Pushed 800",
+        "params": {"Exposure": 0.416667, "Stock": "Grain 800", "Push": 0.75, "Grain Amount": 0.45, "Grain Size": 0.333333}
+      },
+      {
+        "name": "Expired Roll",
+        "params": {"Exposure": 0.583333, "Stock": "Expired 400", "Age": 0.2, "Grain Amount": 0.5, "Grain Size": 0.333333}
+      },
+      {
+        "name": "Cross-Processed",
+        "params": {"Exposure": 0.416667, "Stock": "Slide 100", "Process": "Cross", "Grain Amount": 0.35, "Grain Size": 0.194988}
+      },
+      {
+        "name": "Warm Leak",
+        "params": {"Exposure": 0.5, "Stock": "Portrait 400", "Grain Amount": 0.35, "Grain Size": 0.194988,
+                   "Leak Amount": 0.571429, "Leak Warmth": 1, "Leak Spread": 0.768622}
+      },
+      {
+        "name": "Orange Negative",
+        "params": {"Exposure": 0.5, "Stock": "Portrait 400", "Grain Amount": 0.35, "Grain Size": 0.194988, "View": "Negative"}
+      }
+    ]
+  }
+}
