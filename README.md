@@ -31,16 +31,16 @@ Resolume. The 400-speed portrait negative on a 35 mm strip, with a leak.</sub>
 
 ## Download
 
-**[v0.3.1](https://github.com/stoatworks-labs/rebate/releases/tag/v0.3.1)** — prebuilt for macOS, Windows and Linux. Pick your platform:
+**[v0.3.2](https://github.com/stoatworks-labs/rebate/releases/tag/v0.3.2)** — prebuilt for macOS, Windows and Linux. Pick your platform:
 
 <details>
 <summary><b>macOS</b> — Universal (Apple Silicon + Intel)</summary>
 
 | Build | Download | Size |
 | --- | --- | --- |
-| Universal (Apple Silicon + Intel) · .dmg disk image | [`rebate-0.3.1-macos-universal.dmg`](https://github.com/stoatworks-labs/rebate/releases/download/v0.3.1/rebate-0.3.1-macos-universal.dmg) | 269 KB |
-| Universal (Apple Silicon + Intel) · .zip archive | [`rebate-macos-universal.zip`](https://github.com/stoatworks-labs/rebate/releases/latest/download/rebate-macos-universal.zip) | 219 KB |
-| Universal (Apple Silicon + Intel) · .zip archive (OpenFX — Resolve, Vegas, Nuke) | [`rebate-ofx-macos-universal.zip`](https://github.com/stoatworks-labs/rebate/releases/latest/download/rebate-ofx-macos-universal.zip) | 275 KB |
+| Universal (Apple Silicon + Intel) · .dmg disk image | [`rebate-0.3.2-macos-universal.dmg`](https://github.com/stoatworks-labs/rebate/releases/download/v0.3.2/rebate-0.3.2-macos-universal.dmg) | 312 KB |
+| Universal (Apple Silicon + Intel) · .zip archive | [`rebate-macos-universal.zip`](https://github.com/stoatworks-labs/rebate/releases/latest/download/rebate-macos-universal.zip) | 256 KB |
+| Universal (Apple Silicon + Intel) · .zip archive (OpenFX — Resolve, Vegas, Nuke) | [`rebate-ofx-macos-universal.zip`](https://github.com/stoatworks-labs/rebate/releases/latest/download/rebate-ofx-macos-universal.zip) | 269 KB |
 
 </details>
 
@@ -49,8 +49,8 @@ Resolume. The 400-speed portrait negative on a 35 mm strip, with a leak.</sub>
 
 | Build | Download | Size |
 | --- | --- | --- |
-| x64 · .exe installer | [`rebate-0.3.1-windows-x86_64-setup.exe`](https://github.com/stoatworks-labs/rebate/releases/download/v0.3.1/rebate-0.3.1-windows-x86_64-setup.exe) | 232 KB |
-| x64 · .zip archive | [`rebate-windows-x86_64.zip`](https://github.com/stoatworks-labs/rebate/releases/latest/download/rebate-windows-x86_64.zip) | 119 KB |
+| x64 · .exe installer | [`rebate-0.3.2-windows-x86_64-setup.exe`](https://github.com/stoatworks-labs/rebate/releases/download/v0.3.2/rebate-0.3.2-windows-x86_64-setup.exe) | 277 KB |
+| x64 · .zip archive | [`rebate-windows-x86_64.zip`](https://github.com/stoatworks-labs/rebate/releases/latest/download/rebate-windows-x86_64.zip) | 145 KB |
 | x64 · .zip archive (OpenFX — Resolve, Vegas, Nuke) | [`rebate-ofx-windows-x86_64.zip`](https://github.com/stoatworks-labs/rebate/releases/latest/download/rebate-ofx-windows-x86_64.zip) | 81 KB |
 
 </details>
