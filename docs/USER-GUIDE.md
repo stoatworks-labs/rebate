@@ -41,7 +41,7 @@ captured from Resolume. Portrait 400 on a 35 mm strip, with a leak from the righ
 > there is the fleet's own test host, `oxbow`, for 120 frames. On Windows, a build of v0.1.0
 > loads, registers and renders in Resolume Arena 7.27.1, with every control matching what the
 > plugin declares, but on software rendering, so that says nothing about a GPU. v0.3.2 on
-> Windows: WINDOWS_PENDING. The only pictures anyone has judged it
+> Windows: loads, registers and renders in Arena 7.27.1 on win-lab (Mesa llvmpipe) with every control as declared, 22 controls move the picture (Grain Seed inconclusive, as before), and all 6 presets are listed and recall exactly. The only pictures anyone has judged it
 > on are a synthetic test card and Resolume's own demo clips put through the harness. Try it on a
 > spare layer before you put it in a show.
 >
@@ -556,7 +556,7 @@ folder's name no longer stops the log being written.
   Arena 7.29, and drawn as stills. Nobody has watched it moving there, and nothing has driven
   the controls in a show; the v0.3.2 fixes are proven by the harness, not in Resolume. On
   Windows, v0.1.0 loads and renders in Arena, on software rendering, with every control as
-  declared; v0.3.2 on Windows: WINDOWS_PENDING. How 22 controls in six groups read in the
+  declared; v0.3.2 on Windows: loads, registers and renders in Arena 7.27.1 on win-lab (Mesa llvmpipe) with every control as declared, 22 controls move the picture (Grain Seed inconclusive, as before), and all 6 presets are listed and recall exactly. How 22 controls in six groups read in the
   inspector on a Mac and what a long session's clock does to the grain are untested.
 - **The stocks are invented**, described by their parameters (γ, grain sites, fog, age), not
   measured from any real film. I chose the constants by reasoning and by eye on a test card.

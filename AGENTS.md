@@ -681,7 +681,7 @@ and 333×187 by hand.
   Arena gate 9 of 9 in Arena 7.27.1 on llvmpipe (2026-09-24): it loads, registers as
   `SW Rebate` / `RB01` / effect, all 28 host controls match the declaration, it
   renders and the log is clean. 22 controls moved the picture (7 under a
-  precondition); Grain Seed read inconclusive. v0.3.2 on Windows: WINDOWS_PENDING.
+  precondition); Grain Seed read inconclusive. v0.3.2 on Windows: loads, registers and renders in Arena 7.27.1 on win-lab (Mesa llvmpipe) with every control as declared, 22 controls move the picture (Grain Seed inconclusive, as before), and all 6 presets are listed and recall exactly.
 - **Never seen on camera footage.** The pictures so far are the synthetic test card and
   Resolume's bundled demo clips (CG loops, put through `rbtest --pipe` for the project
   video). The look of skin, foliage and night exteriors through this model is unjudged, and the

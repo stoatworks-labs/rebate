@@ -9,7 +9,7 @@
 > still on a test picture, never watched moving. Otherwise the only host it's rendered in on a Mac
 > is [oxbow](https://github.com/stoatworks-labs/oxbow), which is a real FFGL host but isn't
 > Resolume. On Windows, a build of v0.1.0 loads, registers and renders in Resolume Arena 7.27.1
-> with every control as declared, on software rendering; v0.3.2 on Windows: WINDOWS_PENDING. The
+> with every control as declared, on software rendering; v0.3.2 on Windows: loads, registers and renders in Arena 7.27.1 on win-lab (Mesa llvmpipe) with every control as declared, 22 controls move the picture (Grain Seed inconclusive, as before), and all 6 presets are listed and recall exactly. The
 > [OpenFX build](#openfx--resolve-vegas-nuke-natron) renders the same film on the CPU and is
 > checked against the shaders pixel for pixel. As a Fusion tool in DaVinci Resolve Studio 21.1
 > on macOS it renders what the fleet's command-line OFX test host does, to within 1/255, and
@@ -354,7 +354,7 @@ v0.1.0 loads from Extra Effects and registers as `SW Rebate` / `RB01` / effect, 
 controls match the declaration in name, order, type, range and default, it renders, and
 Arena's log stays clean: 9 of 9 of the fleet gate's checks. 22 controls moved the
 picture, 7 of them under a precondition; Grain Seed read inconclusive. Software
-rendering says nothing about a GPU or about speed. v0.3.2 on Windows: WINDOWS_PENDING.
+rendering says nothing about a GPU or about speed. v0.3.2 on Windows: loads, registers and renders in Arena 7.27.1 on win-lab (Mesa llvmpipe) with every control as declared, 22 controls move the picture (Grain Seed inconclusive, as before), and all 6 presets are listed and recall exactly.
 
 ### Not established
 

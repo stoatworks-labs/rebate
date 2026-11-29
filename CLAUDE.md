@@ -170,7 +170,7 @@ scanner.
   moving). Everything else numeric is measured offline on macOS, plus an `oxbow` load. The
   Windows CI build of v0.1.0 passed the Arena gate 9 of 9 on win-lab (Arena 7.27.1,
   llvmpipe) on 2026-09-24; Grain Seed read inconclusive there. v0.3.2 on Windows:
-  WINDOWS_PENDING.
+  loads, registers and renders in Arena 7.27.1 on win-lab (Mesa llvmpipe) with every control as declared, 22 controls move the picture (Grain Seed inconclusive, as before), and all 6 presets are listed and recall exactly.
 - Seen on the synthetic card and on Resolume's demo clips (the project video, through
   `--pipe`), never on camera footage of people or places.
 - No factory presets and no Preset control; six Arena-only presets in Resolume's menu (v0.3.2).
